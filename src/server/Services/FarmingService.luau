@@ -283,7 +283,7 @@ local function spawnNodeInZone(zone: ZoneSettings)
 	billboard.Parent = part
 
 	local nameLabel = Instance.new("TextLabel")
-	nameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+	nameLabel.Size = UDim2.fromScale(1, 0.5)
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Text = tmpl.DisplayName
 	nameLabel.TextColor3 = Color3.new(1, 1, 1)
@@ -293,8 +293,8 @@ local function spawnNodeInZone(zone: ZoneSettings)
 	nameLabel.Parent = billboard
 
 	local barBg = Instance.new("Frame")
-	barBg.Size = UDim2.new(1, 0, 0.42, 0)
-	barBg.Position = UDim2.new(0, 0, 0.55, 0)
+	barBg.Size = UDim2.fromScale(1, 0.42)
+	barBg.Position = UDim2.fromScale(0, 0.55)
 	barBg.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
 	barBg.BorderSizePixel = 0
 	barBg.Parent = billboard

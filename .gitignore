@@ -6,3 +6,9 @@
 /*.rbxl.lock
 
 sourcemap.json
+
+# Tooling
+/.tools/
+/.tmp/
+/roblox.yml
+/node_modules/

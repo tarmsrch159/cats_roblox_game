@@ -376,7 +376,7 @@ local function updateStarterGuide()
 	end
 end
 
-local function updateAllPets(dt: number)
+local function updateAllPets()
 	updateStarterGuide()
 	local now = os.clock()
 

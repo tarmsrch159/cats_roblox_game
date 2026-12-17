@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build place with Rojo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rojo
+        uses: rojo-rbx/setup-rojo@v1
+
+      - name: Build .rbxlx
+        run: |
+          rojo build -o cats_game.rbxlx
+          ls -lh cats_game.rbxlx
+
+  test:
+    name: Unit tests (Luau)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Luau CLI
+        run: |
+          curl -fsSL -o luau.zip \
+            https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          unzip -o luau.zip
+          chmod +x luau
+          mkdir -p .tools/luau
+          mv luau .tools/luau/luau
+
+      - name: Run unit tests
+        run: node tools/run-tests.mjs
+
+  lint:
+    name: Lint (Selene)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Selene
+        run: |
+          curl -fsSL -o selene.zip \
+            https://github.com/Kampfkarren/selene/releases/latest/download/selene-0.33.0-linux.zip
+          unzip -o selene.zip
+          chmod +x selene
+          sudo mv selene /usr/local/bin/selene
+
+      - name: Generate Roblox standard library
+        run: selene generate-roblox-std
+
+      - name: Run selene
+        run: selene src tests

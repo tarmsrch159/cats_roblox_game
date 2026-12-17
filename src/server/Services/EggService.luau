@@ -55,7 +55,7 @@ local function createEggBillboard(eggModel: Model, eggDef: Types.EggDefinition)
 	billboard.Parent = primary
 
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.new(1, 0, 0.55, 0)
+	title.Size = UDim2.fromScale(1, 0.55)
 	title.BackgroundTransparency = 1
 	title.Text = eggDef.DisplayName
 	title.TextColor3 = Color3.new(1, 1, 1)
@@ -65,8 +65,8 @@ local function createEggBillboard(eggModel: Model, eggDef: Types.EggDefinition)
 	title.Parent = billboard
 
 	local costLabel = Instance.new("TextLabel")
-	costLabel.Size = UDim2.new(1, 0, 0.45, 0)
-	costLabel.Position = UDim2.new(0, 0, 0.55, 0)
+	costLabel.Size = UDim2.fromScale(1, 0.45)
+	costLabel.Position = UDim2.fromScale(0, 0.55)
 	costLabel.BackgroundTransparency = 1
 	costLabel.Text = `{eggDef.Cost} {eggDef.Currency}`
 	costLabel.TextColor3 = if eggDef.Currency == "Robux"

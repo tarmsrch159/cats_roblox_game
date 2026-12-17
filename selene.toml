@@ -1,0 +1,12 @@
+std = "roblox"
+
+exclude = ["**/.tmp/**", "**/.tools/**", "**/node_modules/**"]
+
+[config]
+empty_if = { comments_count = true }
+multiple_statements = { max_lines = 50, one_line_if = "allow" }
+shadowing = { allow = true }
+unused_variable = { ignore_pattern = "^_" }
+
+[lints]
+mixed_table = "allow"

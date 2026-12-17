@@ -1,0 +1,17 @@
+{
+  "name": "cats-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cat Incremental Simulator & RNG (Roblox) - Rojo + Luau",
+  "type": "module",
+  "scripts": {
+    "test": "node tools/run-tests.mjs",
+    "lint": "selene src tests",
+    "build": "rojo build -o cats_game.rbxlx",
+    "serve": "rojo serve",
+    "check": "npm run lint && npm run test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

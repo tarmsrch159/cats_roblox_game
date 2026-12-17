@@ -4,32 +4,20 @@ local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
+
 local SoundController = {}
 
 local sfxFolder: Folder? = nil
 local rng = Random.new()
 local initialized = false
 
--- Curated Roblox Simulator SFX IDs
-local SIMULATOR_SFX = {
-	Hit = "rbxassetid://5835032207",         -- Warm punch/bop (filtered to remove harsh metallic highs)
-	Coin = "rbxassetid://1508145469",        -- Crisp coin collect chime
-	EggTick = "rbxassetid://6927468309",     -- Clean soft pop for egg shake
-	HatchBurst = "rbxassetid://411946349",   -- Egg pop burst
-	HatchCommon = "rbxassetid://2686079706", -- Magic chime reveal
-	HatchRare = "rbxassetid://8176818052",   -- Mythic/Secret fanfare reveal
-}
-
-local FALLBACK_SFX = {
-	Hit = "rbxasset://sounds/action_jump_land.mp3",
-	Pop = "rbxasset://sounds/impact_explosion_03.mp3",
-	Tick = "rbxasset://sounds/action_jump.mp3",
-	Chime = "rbxasset://sounds/volume_slider.ogg",
-}
-
+-- Preloaded templates keyed by logical sound name.
 local preloadedTemplates: { [string]: Sound } = {}
 
 local function getCustomSound(name: string): Sound?
+	-- Highest priority: a Sound instance dropped into ReplicatedStorage.Assets.Sounds.
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local sounds = if assets then assets:FindFirstChild("Sounds") else nil
 	local custom = if sounds then sounds:FindFirstChild(name) else nil
@@ -89,73 +77,80 @@ local function playTemplate(
 	end)
 end
 
-local function playSound(
-	name: string,
-	volume: number,
-	playbackSpeed: number,
-	fallbackId: string,
-	warmFilter: boolean?,
-	sparkleReverb: boolean?
-)
-	local custom = getCustomSound(name)
+local function playSound(name: string, volumeScale: number?, pitchScale: number?)
+	local definition = SoundConfig.Get(name)
+	if not definition then
+		warn(`[SoundController] Unknown sound '{name}'`)
+		return
+	end
+
+	local volume = definition.Volume * (volumeScale or 1)
+	local playbackSpeed = definition.Pitch * (pitchScale or 1)
+
+	-- 1) User-provided Sound instance inside ReplicatedStorage.Assets.Sounds
+	local custom = getCustomSound(definition.Name)
 	if custom then
-		playTemplate(custom, custom.Volume, custom.PlaybackSpeed * playbackSpeed, false, false)
+		playTemplate(custom, custom.Volume * volume, custom.PlaybackSpeed * playbackSpeed, false, false)
 		return
 	end
 
-	local preloaded = preloadedTemplates[name]
-	if preloaded and preloaded.IsLoaded and preloaded.TimeLength > 0 then
-		playTemplate(preloaded, volume, playbackSpeed, warmFilter, sparkleReverb)
-		return
+	-- 2) User-provided asset id in SoundConfig
+	if definition.CustomAssetId ~= "" then
+		local template = preloadedTemplates[definition.Name]
+		if template and template.IsLoaded and template.TimeLength > 0 then
+			playTemplate(template, volume, playbackSpeed, definition.WarmFilter, definition.SparkleReverb)
+			return
+		end
 	end
 
+	-- 3) Guaranteed fallback: Roblox core sound (never muted by third parties)
 	local folder = sfxFolder
 	if not folder then
 		return
 	end
-	local s = Instance.new("Sound")
-	s.SoundId = fallbackId
-	s.Volume = volume
-	s.PlaybackSpeed = playbackSpeed
-	if warmFilter then
-		applyWarmFilter(s)
+	local sound = Instance.new("Sound")
+	sound.Name = definition.Name
+	sound.SoundId = definition.FallbackAssetId
+	sound.Volume = volume
+	sound.PlaybackSpeed = playbackSpeed
+	if definition.WarmFilter then
+		applyWarmFilter(sound)
 	end
-	if sparkleReverb then
-		applySparkleReverb(s)
+	if definition.SparkleReverb then
+		applySparkleReverb(sound)
 	end
-	s.Parent = folder
-	s:Play()
-	s.Ended:Connect(function()
-		s:Destroy()
+	sound.Parent = folder
+	sound:Play()
+	sound.Ended:Connect(function()
+		sound:Destroy()
 	end)
 	task.delay(3, function()
-		if s.Parent then
-			s:Destroy()
+		if sound.Parent then
+			sound:Destroy()
 		end
 	end)
 end
 
 function SoundController.PlayHit()
-	local pitch = rng:NextNumber(0.95, 1.15)
-	playSound("Hit", 0.32, pitch, FALLBACK_SFX.Hit, true, false)
+	playSound("Hit", 1, rng:NextNumber(0.95, 1.15))
 end
 
 function SoundController.PlayCoin()
-	playSound("Coin", 0.42, rng:NextNumber(0.98, 1.08), FALLBACK_SFX.Chime, false, true)
+	playSound("Coin", 1, rng:NextNumber(0.98, 1.08))
 end
 
 function SoundController.PlayEggTick(progressRatio: number?)
 	local boost = progressRatio or 0
-	playSound("EggTick", 0.4, 0.85 + boost * 0.75, FALLBACK_SFX.Tick, false, false)
+	playSound("EggTick", 1, 0.85 + boost * 0.75)
 end
 
 function SoundController.PlayHatchReveal(isRareOrBetter: boolean)
-	playSound("HatchBurst", 0.45, 0.85, FALLBACK_SFX.Pop, true, false)
+	playSound("HatchBurst", 1, 0.85)
 	task.delay(0.06, function()
 		if isRareOrBetter then
-			playSound("HatchRare", 0.55, 1.0, FALLBACK_SFX.Chime, false, true)
+			playSound("HatchRare", 1, 1.0)
 		else
-			playSound("HatchCommon", 0.5, 1.05, FALLBACK_SFX.Chime, false, true)
+			playSound("HatchCommon", 1, 1.05)
 		end
 	end)
 end
@@ -177,17 +172,21 @@ function SoundController.Init()
 
 	task.spawn(function()
 		local toPreload: { Instance } = {}
-		for key, assetId in pairs(SIMULATOR_SFX) do
-			local s = Instance.new("Sound")
-			s.Name = `Template_{key}`
-			s.SoundId = assetId
-			s.Parent = sfxFolder
-			preloadedTemplates[key] = s
-			table.insert(toPreload, s)
+		for _, definition in SoundConfig.Sounds do
+			if definition.CustomAssetId ~= "" then
+				local sound = Instance.new("Sound")
+				sound.Name = `Template_{definition.Name}`
+				sound.SoundId = definition.CustomAssetId
+				sound.Parent = sfxFolder
+				preloadedTemplates[definition.Name] = sound
+				table.insert(toPreload, sound)
+			end
 		end
-		pcall(function()
-			ContentProvider:PreloadAsync(toPreload)
-		end)
+		if #toPreload > 0 then
+			pcall(function()
+				ContentProvider:PreloadAsync(toPreload)
+			end)
+		end
 	end)
 end
 

@@ -1,0 +1,3 @@
+# One spec file per line. Order = execution order.
+formulas_spec.luau
+config_spec.luau

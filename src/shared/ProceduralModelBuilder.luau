@@ -80,7 +80,7 @@ local function addTagBillboard(adornPart: BasePart, catDef: Types.CatDefinition,
 	billboard.Parent = adornPart
 
 	local nameLabel = Instance.new("TextLabel")
-	nameLabel.Size = UDim2.new(1, 0, 0.55, 0)
+	nameLabel.Size = UDim2.fromScale(1, 0.55)
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Text = if isShiny then `✨ {catDef.DisplayName}` else catDef.DisplayName
 	nameLabel.TextColor3 = if isShiny then Color3.fromRGB(253, 224, 71) else Color3.new(1, 1, 1)
@@ -95,13 +95,13 @@ local function addTagBillboard(adornPart: BasePart, catDef: Types.CatDefinition,
 	end
 
 	local rarityLabel = Instance.new("TextLabel")
-	rarityLabel.Size = UDim2.new(1, 0, 0.45, 0)
-	rarityLabel.Position = UDim2.new(0, 0, 0.55, 0)
+	rarityLabel.Size = UDim2.fromScale(1, 0.45)
+	rarityLabel.Position = UDim2.fromScale(0, 0.55)
 	rarityLabel.BackgroundTransparency = 1
 	rarityLabel.Text = rarityText
 	rarityLabel.TextColor3 = rarityInfo.Color
 	rarityLabel.TextStrokeTransparency = 0.3
-	rarityLabel.Font = Enum.Font.GothamSemibold
+	rarityLabel.Font = Enum.Font.GothamMedium
 	rarityLabel.TextScaled = true
 	rarityLabel.Parent = billboard
 end
@@ -633,6 +633,26 @@ function ProceduralModelBuilder.BuildEggModel(eggId: string, anchored: boolean?)
 	local model = Instance.new("Model")
 	model.Name = eggDef.Id
 
+	-- Custom asset override first (see assets/README.md)
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local eggModels = if assets then assets:FindFirstChild("Eggs") else nil
+	local customTemplate = if eggModels then eggModels:FindFirstChild(eggDef.Id) else nil
+	if customTemplate and customTemplate:IsA("Model") then
+		local cloned = customTemplate:Clone()
+		for _, desc in ipairs(cloned:GetDescendants()) do
+			if desc:IsA("BasePart") then
+				desc.CanCollide = false
+				desc.Massless = true
+				desc.Anchored = isAnchored
+			end
+		end
+		local primary = cloned.PrimaryPart or cloned:FindFirstChildWhichIsA("BasePart")
+		if primary then
+			cloned.PrimaryPart = primary
+		end
+		return cloned
+	end
+
 	-- Pedestal base
 	local pedestal = makePart(
 		model,
@@ -1039,7 +1059,7 @@ function ProceduralModelBuilder.BuildFusionMachineModel(centerPos: Vector3): (Mo
 	billboard.Parent = body
 
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.new(1, 0, 0.55, 0)
+	title.Size = UDim2.fromScale(1, 0.55)
 	title.BackgroundTransparency = 1
 	title.Text = "⚡ CAT FUSION MACHINE"
 	title.TextColor3 = Color3.fromRGB(216, 180, 254)
@@ -1049,8 +1069,8 @@ function ProceduralModelBuilder.BuildFusionMachineModel(centerPos: Vector3): (Mo
 	title.Parent = billboard
 
 	local subtitle = Instance.new("TextLabel")
-	subtitle.Size = UDim2.new(1, 0, 0.45, 0)
-	subtitle.Position = UDim2.new(0, 0, 0.55, 0)
+	subtitle.Size = UDim2.fromScale(1, 0.45)
+	subtitle.Position = UDim2.fromScale(0, 0.55)
 	subtitle.BackgroundTransparency = 1
 	subtitle.Text = `Fuse {CatConfig.FUSION_REQUIRED_COUNT}x duplicates → ✨ SHINY`
 	subtitle.TextColor3 = Color3.fromRGB(253, 224, 71)

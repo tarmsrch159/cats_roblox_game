@@ -372,7 +372,7 @@ refreshFusionModal = function()
 			progressLbl.TextXAlignment = Enum.TextXAlignment.Left
 			progressLbl.Text = `Duplicates: {count}/{requiredCount}  •  Best Lv.{highestLevels[catId] or 1}`
 			progressLbl.TextColor3 = if ready then Color3.fromRGB(134, 239, 172) else Color3.fromRGB(203, 213, 225)
-			progressLbl.Font = Enum.Font.GothamSemibold
+			progressLbl.Font = Enum.Font.GothamMedium
 			progressLbl.TextSize = 12
 			progressLbl.ZIndex = 8
 			progressLbl.Parent = row
@@ -535,7 +535,7 @@ local function refreshInventoryModal()
 		infoLbl.BackgroundTransparency = 1
 		infoLbl.Text = `PWR: {formatNumber(power)} | {lvText}\n{traitText}{if cat.Locked then " 🔒" else ""}`
 		infoLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
-		infoLbl.Font = Enum.Font.GothamSemibold
+		infoLbl.Font = Enum.Font.GothamMedium
 		infoLbl.TextSize = 11
 		infoLbl.ZIndex = 8
 		infoLbl.Parent = card
@@ -730,7 +730,7 @@ refreshUpgradeModal = function()
 			then `{upgradeEffectText(def, level)}  •  MAXED OUT`
 			else `{upgradeEffectText(def, level)}  →  {upgradeEffectText(def, level + 1)}`
 		effectLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
-		effectLbl.Font = Enum.Font.GothamSemibold
+		effectLbl.Font = Enum.Font.GothamMedium
 		effectLbl.TextSize = 12
 		effectLbl.ZIndex = 8
 		effectLbl.Parent = row
@@ -830,7 +830,7 @@ refreshZoneModal = function()
 			then `HP x{zone.HPMultiplier}  •  Coins x{zone.CoinMultiplier}`
 			else `Unlock at the door for {formatNumber(zone.DoorPrice)} Coins`
 		infoLbl.TextColor3 = Color3.fromRGB(203, 213, 225)
-		infoLbl.Font = Enum.Font.GothamSemibold
+		infoLbl.Font = Enum.Font.GothamMedium
 		infoLbl.TextSize = 11
 		infoLbl.ZIndex = 8
 		infoLbl.Parent = row
@@ -949,7 +949,7 @@ refreshDailyModal = function()
 		rewardLbl.TextWrapped = true
 		rewardLbl.Text = DailyStreakConfig.GetRewardText(reward)
 		rewardLbl.TextColor3 = Color3.fromRGB(203, 213, 225)
-		rewardLbl.Font = Enum.Font.GothamSemibold
+		rewardLbl.Font = Enum.Font.GothamMedium
 		rewardLbl.TextSize = 11
 		rewardLbl.ZIndex = 8
 		rewardLbl.Parent = card
@@ -1066,7 +1066,7 @@ refreshIndexModal = function()
 		addCorner(row, 8)
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(0.68, 0, 1, 0)
+		lbl.Size = UDim2.fromScale(0.68, 1)
 		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1151,7 +1151,7 @@ refreshIndexModal = function()
 		sub.Size = UDim2.new(1, -10, 0, 46)
 		sub.Position = UDim2.fromOffset(5, 36)
 		sub.BackgroundTransparency = 1
-		sub.Font = Enum.Font.GothamSemibold
+		sub.Font = Enum.Font.GothamMedium
 		sub.TextSize = 11
 		sub.TextColor3 = if discovered then Color3.fromRGB(226, 232, 240) else Color3.fromRGB(100, 116, 139)
 		sub.Text = if discovered
@@ -1289,7 +1289,7 @@ local function buildUI()
 	fusionBar.BackgroundTransparency = 1
 	fusionBar.ScrollingDirection = Enum.ScrollingDirection.X
 	fusionBar.AutomaticCanvasSize = Enum.AutomaticSize.X
-	fusionBar.CanvasSize = UDim2.new(0, 0, 0, 0)
+	fusionBar.CanvasSize = UDim2.fromScale(0, 0)
 	fusionBar.ScrollBarThickness = 4
 	fusionBar.Visible = false
 	fusionBar.ZIndex = 7
@@ -1305,7 +1305,7 @@ local function buildUI()
 	inventoryGrid.Position = UDim2.fromOffset(0, 32)
 	inventoryGrid.BackgroundTransparency = 1
 	inventoryGrid.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	inventoryGrid.CanvasSize = UDim2.new(0, 0, 0, 0)
+	inventoryGrid.CanvasSize = UDim2.fromScale(0, 0)
 	inventoryGrid.ScrollBarThickness = 6
 	inventoryGrid.ZIndex = 7
 	inventoryGrid.Parent = invBody
@@ -1322,7 +1322,7 @@ local function buildUI()
 	shopScroll.Size = UDim2.fromScale(1, 1)
 	shopScroll.BackgroundTransparency = 1
 	shopScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	shopScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	shopScroll.CanvasSize = UDim2.fromScale(0, 0)
 	shopScroll.ScrollBarThickness = 6
 	shopScroll.ZIndex = 7
 	shopScroll.Parent = shopBody
@@ -1427,7 +1427,7 @@ local function buildUI()
 	playtimeList.Size = UDim2.fromScale(1, 1)
 	playtimeList.BackgroundTransparency = 1
 	playtimeList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	playtimeList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	playtimeList.CanvasSize = UDim2.fromScale(0, 0)
 	playtimeList.ScrollBarThickness = 6
 	playtimeList.ZIndex = 7
 	playtimeList.Parent = playtimeBody
@@ -1445,7 +1445,7 @@ local function buildUI()
 		addCorner(row, 10)
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(0.65, 0, 1, 0)
+		lbl.Size = UDim2.fromScale(0.65, 1)
 		lbl.Position = UDim2.fromOffset(12, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1483,7 +1483,7 @@ local function buildUI()
 	fusionInfoLabel.TextXAlignment = Enum.TextXAlignment.Left
 	fusionInfoLabel.TextYAlignment = Enum.TextYAlignment.Top
 	fusionInfoLabel.TextWrapped = true
-	fusionInfoLabel.Font = Enum.Font.GothamSemibold
+	fusionInfoLabel.Font = Enum.Font.GothamMedium
 	fusionInfoLabel.TextSize = 13
 	fusionInfoLabel.TextColor3 = Color3.fromRGB(203, 213, 225)
 	fusionInfoLabel.Text =
@@ -1496,7 +1496,7 @@ local function buildUI()
 	fusionList.Position = UDim2.fromOffset(0, 60)
 	fusionList.BackgroundTransparency = 1
 	fusionList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	fusionList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	fusionList.CanvasSize = UDim2.fromScale(0, 0)
 	fusionList.ScrollBarThickness = 6
 	fusionList.ZIndex = 7
 	fusionList.Parent = fusionBody
@@ -1525,7 +1525,7 @@ local function buildUI()
 	upgradeList.Position = UDim2.fromOffset(0, 30)
 	upgradeList.BackgroundTransparency = 1
 	upgradeList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	upgradeList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	upgradeList.CanvasSize = UDim2.fromScale(0, 0)
 	upgradeList.ScrollBarThickness = 6
 	upgradeList.ZIndex = 7
 	upgradeList.Parent = upgradeBody
@@ -1542,7 +1542,7 @@ local function buildUI()
 	zoneList.Size = UDim2.fromScale(1, 1)
 	zoneList.BackgroundTransparency = 1
 	zoneList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	zoneList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	zoneList.CanvasSize = UDim2.fromScale(0, 0)
 	zoneList.ScrollBarThickness = 6
 	zoneList.ZIndex = 7
 	zoneList.Parent = zoneBody
@@ -1561,7 +1561,7 @@ local function buildUI()
 	dailyInfoLabel.TextXAlignment = Enum.TextXAlignment.Left
 	dailyInfoLabel.TextYAlignment = Enum.TextYAlignment.Top
 	dailyInfoLabel.TextWrapped = true
-	dailyInfoLabel.Font = Enum.Font.GothamSemibold
+	dailyInfoLabel.Font = Enum.Font.GothamMedium
 	dailyInfoLabel.TextSize = 13
 	dailyInfoLabel.TextColor3 = Color3.fromRGB(203, 213, 225)
 	dailyInfoLabel.Text = "Streak: 0 day(s)"
@@ -1642,7 +1642,7 @@ local function buildUI()
 	indexGrid.Position = UDim2.fromOffset(0, 206)
 	indexGrid.BackgroundTransparency = 1
 	indexGrid.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	indexGrid.CanvasSize = UDim2.new(0, 0, 0, 0)
+	indexGrid.CanvasSize = UDim2.fromScale(0, 0)
 	indexGrid.ScrollBarThickness = 6
 	indexGrid.ZIndex = 7
 	indexGrid.Parent = indexBody
@@ -1698,7 +1698,7 @@ local function buildUI()
 	eggPreviewList.Position = UDim2.fromOffset(8, 58)
 	eggPreviewList.BackgroundTransparency = 1
 	eggPreviewList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	eggPreviewList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	eggPreviewList.CanvasSize = UDim2.fromScale(0, 0)
 	eggPreviewList.ScrollBarThickness = 4
 	eggPreviewList.ZIndex = 7
 	eggPreviewList.Parent = eggPreviewPanel
@@ -1952,7 +1952,7 @@ refreshEggPreviewOdds = function(eggId: string)
 			addCorner(row, 6)
 
 			local nameLbl = Instance.new("TextLabel")
-			nameLbl.Size = UDim2.new(0.68, 0, 1, 0)
+			nameLbl.Size = UDim2.fromScale(0.68, 1)
 			nameLbl.Position = UDim2.fromOffset(8, 0)
 			nameLbl.BackgroundTransparency = 1
 			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1965,7 +1965,7 @@ refreshEggPreviewOdds = function(eggId: string)
 
 			local pctLbl = Instance.new("TextLabel")
 			pctLbl.Size = UDim2.new(0.3, -6, 1, 0)
-			pctLbl.Position = UDim2.new(0.7, 0, 0, 0)
+			pctLbl.Position = UDim2.fromScale(0.7, 0)
 			pctLbl.BackgroundTransparency = 1
 			pctLbl.TextXAlignment = Enum.TextXAlignment.Right
 			pctLbl.Font = Enum.Font.GothamBlack

@@ -133,7 +133,7 @@ local function createHatchGui(): (
 	powerLabel.Position = UDim2.fromScale(0.5, 0.84)
 	powerLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 	powerLabel.BackgroundTransparency = 1
-	powerLabel.Font = Enum.Font.GothamSemibold
+	powerLabel.Font = Enum.Font.GothamMedium
 	powerLabel.TextScaled = true
 	powerLabel.TextColor3 = Color3.fromRGB(226, 232, 240)
 	powerLabel.Visible = false
